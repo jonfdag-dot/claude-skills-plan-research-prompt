@@ -15,7 +15,7 @@ claude-skills-plan-research-prompt/
 ├── FILES.md                   Complete file map
 ├── .claude/
 │   ├── CLAUDE.md              Shared working conventions
-│   └── skills/                Eight workflows, references and templates
+│   └── skills/                Nine workflows, references and templates
 │       └── INDEX.md           Skill selection and resource guide
 ├── llm-research-links/
 │   ├── sources.md             Register of sources and finding IDs
@@ -47,7 +47,7 @@ The [setup guide](CLAUDE.md) covers each step, existing installations, project-l
 
 | Guide | Use it to |
 | --- | --- |
-| [Skill index](.claude/skills/INDEX.md) | Choose among the eight research, planning and maintenance workflows. |
+| [Skill index](.claude/skills/INDEX.md) | Choose among the nine research, planning and maintenance workflows. |
 | [Research library](llm-research-links/README.md) | Search and retain reusable findings with sources. |
 | [Plan library](llm-plan-links/README.md) | Register projects and maintain plans and progress. |
 | [All files](FILES.md) | Locate the shipped templates, scripts and references. |

@@ -14,7 +14,7 @@ For use across projects, merge this kit's `.claude/skills/` into `~/.claude/skil
 
 For use in one project, put the skills in that project's `.claude/skills/`, and merge the shared conventions into its root `CLAUDE.md` instead. Keep the two libraries at their shared locations.
 
-Copy whole skill folders so their references, templates and scripts stay together. The [skill index](.claude/skills/INDEX.md) explains the eight workflows.
+Copy whole skill folders so their references, templates and scripts stay together. The [skill index](.claude/skills/INDEX.md) explains the nine workflows.
 
 If you choose different library locations, update paths in the copied instructions and skills. Relative links between `.claude/` and the libraries assume they are siblings. For a project-local installation with libraries in your home directory, replace those library links with the installed paths.
 

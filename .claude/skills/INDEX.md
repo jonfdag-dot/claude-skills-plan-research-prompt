@@ -1,6 +1,6 @@
 # Skill index
 
-These eight skills are adapted Claude copies. Read an entrypoint when its task fits, then only the supporting references needed. The index is maintained by hand and is not a machine router. Commands below are native skill names after installation.
+These nine skills are adapted Claude copies. Read an entrypoint when its task fits, then only the supporting references needed. The index is maintained by hand and is not a machine router. Commands below are native skill names after installation.
 
 | Skill | Use | Example command |
 | --- | --- | --- |
@@ -12,6 +12,7 @@ These eight skills are adapted Claude copies. Read an entrypoint when its task f
 | [web-research](web-research/SKILL.md) | Research claims, challenge consequential conclusions and retain evidence. | `/web-research` |
 | [brainstorm](brainstorm/SKILL.md) | Pressure-test an idea with alternatives, research and material counterexamples. | `/brainstorm` |
 | [prompt-engineering-patterns](prompt-engineering-patterns/SKILL.md) | Write reusable model prompts and worker briefs with clear contracts. | `/prompt-engineering-patterns` |
+| [codex-mirror](codex-mirror/SKILL.md) | Translate skills, agents and configuration between Claude Code and Codex, or audit parity. | `/codex-mirror` |
 
 ## Resource map
 
@@ -127,6 +128,17 @@ Each named skill folder has a SKILL.md entrypoint. The following files retain de
 | [references/sources-and-contradictions.md](prompt-engineering-patterns/references/sources-and-contradictions.md) | Sources, Contradictions, and Dropped Claims |
 | [references/subagent-dispatch.md](prompt-engineering-patterns/references/subagent-dispatch.md) | Wording a Subagent Brief |
 | [references/system-prompts.md](prompt-engineering-patterns/references/system-prompts.md) | System Prompt Design |
+
+### codex-mirror
+
+| Resource | Purpose |
+| --- | --- |
+| [references/capability-matrix.md](codex-mirror/references/capability-matrix.md) | Capability matrix, false equivalences and source register |
+| [references/codex-native-schemas.md](codex-mirror/references/codex-native-schemas.md) | Codex file formats to emit |
+| [references/mirror-contract.yaml](codex-mirror/references/mirror-contract.yaml) | Source-to-target mapping and inventory checklist |
+| [references/pairing-playbooks.md](codex-mirror/references/pairing-playbooks.md) | Per-artifact checklists |
+| [references/procedures.md](codex-mirror/references/procedures.md) | Rebuild, surgical and audit procedures |
+| [references/ready-prompts.md](codex-mirror/references/ready-prompts.md) | Prompts that start each procedure |
 
 ## Static checks
 

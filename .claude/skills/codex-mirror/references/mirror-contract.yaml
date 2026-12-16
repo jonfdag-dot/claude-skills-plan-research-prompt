@@ -1,0 +1,157 @@
+schema_version: '1.1'
+researched_on: '2026-07-21'
+principle: bidirectional_native_to_native_pairing_curated_by_hand
+note: >-
+  This skill pairs native→native by hand (no generator). The neutral-source compiler is an
+  alternative documented in references/capability-matrix.md, not the active model. Use this file as
+  the step-2 inventory checklist: every author-controlled surface below must be classified.
+
+fidelity_classes:
+- NATIVE_1TO1
+- NATIVE_TRANSFORM
+- EMULATE
+- MANUAL_REDESIGN
+- DOCUMENT_ONLY
+- GENERATED_STATE
+- DROP
+
+canonical:
+  instructions:
+    shared: CLAUDE.md
+    codex_mirror: AGENTS.md
+    runtime_specific: preserve in owning runtime
+  skills_codex: ~/.agents/skills
+  skills_codex_forbidden: ~/.codex/skills
+  scripts: neutral folder + thin runtime adapters
+  plans: ~/llm-plan-links/<plan-folder>/
+
+registration:
+  claude_side: depth-1 folder + valid frontmatter + skills/INDEX.md and callers + applicable STATIC checks; see skill-creator/references/verification-and-eval-admission.md
+  codex_side: correct native path + short discriminative description + optional agents/openai.yaml; appears in catalog at next session start
+  law: in a scope that uses Codex, a twin is not real until registered on BOTH sides
+
+mappings:
+- kind: instructions.user
+  claude: ~/.claude/CLAUDE.md
+  codex: ~/.codex/AGENTS.md
+  fidelity: NATIVE_TRANSFORM
+  losses: [override and discovery semantics differ]
+- kind: instructions.project
+  claude: [<repo>/CLAUDE.md, <repo>/.claude/CLAUDE.md]
+  codex: <repo>/AGENTS.md
+  fidelity: NATIVE_TRANSFORM
+  strategy: CLAUDE.md canonical for portable policy; reconcile AGENTS.md mirror and preserve native runtime differences
+- kind: instructions.local
+  claude: <repo>/CLAUDE.local.md
+  codex: <repo>/AGENTS.override.md
+  fidelity: EMULATE
+  guard: override must contain resolved shared instructions plus local additions
+- kind: prompt_rules
+  claude: [.claude/rules/*.md, ~/.claude/rules/*.md]
+  codex: [AGENTS.md path sections, targeted skills]
+  fidelity: MANUAL_REDESIGN
+  not_equivalent_to: .codex/rules/*.rules
+- kind: settings.user
+  claude: ~/.claude/settings.json
+  codex: ~/.codex/config.toml
+  fidelity: NATIVE_TRANSFORM
+  split_into: [config, mcp, agents, hooks, rules, instructions]
+- kind: settings.project
+  claude: <repo>/.claude/settings.json
+  codex: <repo>/.codex/config.toml
+  fidelity: NATIVE_TRANSFORM
+  guards: [trusted_project_required]
+- kind: settings.local
+  claude: <repo>/.claude/settings.local.json
+  codex: null
+  fidelity: MANUAL_REDESIGN
+  recommended: [CLI overrides, ~/.codex/<name>.config.toml, gitignored project config with collision review]
+- kind: skills.user
+  claude: ~/.claude/skills/<name>/SKILL.md
+  codex: ~/.agents/skills/<name>/SKILL.md
+  fidelity: NATIVE_TRANSFORM
+  forbidden_target: ~/.codex/skills
+- kind: skills.project
+  claude: <repo>/.claude/skills/<name>/SKILL.md
+  codex: <repo>/.agents/skills/<name>/SKILL.md
+  fidelity: NATIVE_TRANSFORM
+  forbidden_target: <repo>/.codex/skills
+- kind: commands
+  claude: [.claude/commands/<name>.md, ~/.claude/commands/<name>.md]
+  codex: [.agents/skills/commands/<name>/SKILL.md, ~/.agents/skills/commands/<name>/SKILL.md]
+  fidelity: EMULATE
+  codex_invocation: [$name, /skills]
+  metadata: {agents/openai.yaml: {policy.allow_implicit_invocation: false}}
+  deprecated_targets: [~/.codex/prompts, .codex/commands]
+- kind: agents.user
+  claude: ~/.claude/agents/<name>.md
+  codex: ~/.codex/agents/<name>.toml
+  fidelity: NATIVE_TRANSFORM
+  required_codex_fields: [name, description, developer_instructions]
+  field_map: {model: model, effort: model_reasoning_effort, tools: sandbox_mode, disallowedTools: sandbox_mode}
+  claude_only_fields: [maxTurns, omitClaudeMd, isolation, experimental.cacheTtl, permissionMode]
+- kind: agents.project
+  claude: <repo>/.claude/agents/<name>.md
+  codex: <repo>/.codex/agents/<name>.toml
+  fidelity: NATIVE_TRANSFORM
+- kind: hooks
+  claude: [settings hooks, skill hooks, agent hooks, plugin hooks]
+  codex: [hooks.json, 'config [hooks]', plugin hooks]
+  fidelity: NATIVE_TRANSFORM
+  mechanical_handlers: [command]
+  redesign_handlers: [prompt, agent, http, mcp_tool]
+  requires: [payload_contract_test, hook_hash_trust_review, fail_closed_security_guards]
+- kind: command_rules
+  claude: permissions Bash patterns and PreToolUse guards
+  codex: [.codex/rules/*.rules, ~/.codex/rules/*.rules]
+  fidelity: NATIVE_TRANSFORM
+  only_translate: safe literal command prefixes
+  conflict_resolution: most_restrictive_wins
+- kind: mcp.project
+  claude: <repo>/.mcp.json
+  codex: <repo>/.codex/config.toml [mcp_servers.*]
+  fidelity: NATIVE_TRANSFORM
+  guards: [trusted_project_required, no_secret_values, no_guessed_commands]
+- kind: mcp.user_local
+  claude: ~/.claude.json
+  codex: ~/.codex/config.toml [mcp_servers.*]
+  fidelity: NATIVE_TRANSFORM
+- kind: plugins
+  claude: .claude-plugin/plugin.json
+  codex: .codex-plugin/plugin.json
+  fidelity: NATIVE_TRANSFORM
+  gaps: [custom agent packaging, LSP component, monitor component, IDE extension availability]
+- kind: plans
+  claude: ~/.claude/plans runtime inbox; durable plans in ~/llm-plan-links/<plan-folder>/
+  codex: no canonical .codex/plans runtime surface
+  fidelity: EMULATE
+  recommended: ~/llm-plan-links/<plan-folder>/ (never a repo plans folder)
+- kind: memory
+  claude: auto memory and optional subagent memory
+  codex: ~/.codex/memories where available
+  fidelity: MANUAL_REDESIGN
+  policy: never raw-sync; promote reviewed durable facts; strip secrets and transient debug notes
+
+generated_state:
+  claude_examples: [file-history, paste-cache, projects, sessions, shell-snapshots, tasks, telemetry, cache, ide, node_modules, backups, skills/synced]
+  codex_examples: [auth.json, history.jsonl, log, logs_2.sqlite, sessions, cache, shell_snapshots, plugins/cache, .tmp, state_5.sqlite, tmp]
+  policy: never mirror; exclude by type not filename; never copy credential stores
+
+validation:
+- parse_json_toml_yaml_frontmatter
+- scan_secrets
+- verify_runtime_versions
+- verify_current_codex_profile_form
+- reject_dot_codex_skills_as_canonical
+- verify_instruction_discovery_from_root_and_subdirs
+- verify_project_trust
+- verify_mcp_servers
+- verify_agent_discovery
+- verify_hook_discovery_and_trust
+- fire_allow_block_post_hooks
+- verify_explicit_command_skill_invocation
+- verify_sandbox_filesystem_and_network
+- exclude_generated_state
+- detect_duplicate_skills_and_stale_counts
+- preserve_foreign_sentinel_blocks
+- dual_registration_both_sides

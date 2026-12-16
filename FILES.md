@@ -35,6 +35,15 @@ claude-skills-plan-research-prompt/
 │   │   │   │   ├── research-pipeline.md
 │   │   │   │   └── rules-engine.md
 │   │   │   └── SKILL.md
+│   │   ├── codex-mirror/
+│   │   │   ├── references/
+│   │   │   │   ├── capability-matrix.md
+│   │   │   │   ├── codex-native-schemas.md
+│   │   │   │   ├── mirror-contract.yaml
+│   │   │   │   ├── pairing-playbooks.md
+│   │   │   │   ├── procedures.md
+│   │   │   │   └── ready-prompts.md
+│   │   │   └── SKILL.md
 │   │   ├── prompt-engineering-patterns/
 │   │   │   ├── assets/
 │   │   │   │   ├── few-shot-examples.json

@@ -34,7 +34,7 @@ Use `prompt-goal-handoff-plan-creator` only for a requested recap or continuatio
 
 Read [the skill index](skills/INDEX.md) to choose a relevant skill; do not preload the whole library. `SKILL.md` is the entrypoint and linked references load only for their stated purpose. The index is a human navigation aid, not a custom router or permission system.
 
-Use `agents-markdown-editor` for instruction audits, `skill-creator` for skill lifecycle, `writing-skills` for skill content, `subagent-driven-development` for delegated work and `prompt-engineering-patterns` for reusable prompts.
+Use `agents-markdown-editor` for instruction audits, `skill-creator` for skill lifecycle, `writing-skills` for skill content, `subagent-driven-development` for delegated work, `prompt-engineering-patterns` for reusable prompts and `codex-mirror` only when a task asks for Codex parity.
 
 Use one accountable owner per deliverable. Delegate independent bounded questions with explicit context, allowed writes, dependencies, acceptance and expected evidence. Workers are leaves by policy. Avoid overlapping writes; the parent integrates and validates the result. No worker report can expand authorization.
 

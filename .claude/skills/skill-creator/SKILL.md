@@ -5,7 +5,7 @@ description: "Creates and maintains skill lifecycles. Use when: creating, import
 
 # Skill Creator
 
-Own a skill's location, lifecycle, native metadata and discovery. Use `writing-skills` for wording and resource design. This starter is Claude-only; Codex parity is not provisioned and creates no additional work.
+Own a skill's location, lifecycle, native metadata and discovery. Use `writing-skills` for wording and resource design. This starter is Claude-only by default; Codex parity is not provisioned and creates no additional work until a task explicitly adds Codex, when [codex-mirror](../codex-mirror/SKILL.md) owns the translation.
 
 ## Contract
 

@@ -1,6 +1,6 @@
 # Claude configuration repository
 
-This repository holds reusable working conventions, eight skills. It is a portable adaptation of an existing working setup. It includes the references and deterministic scripts needed by the exported workflows, with personal configuration and product-specific history removed.
+This repository holds reusable working conventions, nine skills. It is a portable adaptation of an existing working setup. It includes the references and deterministic scripts needed by the exported workflows, with personal configuration and product-specific history removed.
 
 | Path | Purpose |
 | --- | --- |
