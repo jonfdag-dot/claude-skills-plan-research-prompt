@@ -19,7 +19,7 @@ General rules for every playbook:
 - Assign one fidelity class first; it decides whether you emit a file, a wrapper, or a note.
 - Never infer executable commands, MCP launch commands, secret values, tool names, or destructive-policy exceptions. Read them from source; if absent, ask.
 - Register on both sides (see SKILL.md "Dual registration"). The file alone is not the twin.
-- Validate discovery from the repo root AND a representative subdirectory before declaring done.
+- Check discovery across the distinct launch contexts identified during inventory. Report any sampling limits.
 
 ---
 
@@ -45,8 +45,8 @@ Portable core that copies unchanged: `SKILL.md`, `scripts/`, `references/`, `ass
 ### Codex → Claude
 1. Author `~/.claude/skills/<name>/SKILL.md` at **depth-1** (never under a category directory). Bring `scripts/`, `references/`, `assets/`.
 2. Rewrite the description for Claude discovery: third person; first sentence = what it does; `Use when:` with concrete triggers/symptoms/error strings; `Not for: X → use Y`; keywords front-loaded; ≤1024 chars.
-3. **Register the affected Claude inputs:** follow [native registration](../../skill-creator/references/ecosystem-nesting.md) for the folder, `skills/INDEX.md`, callers and `quick_validate.py`. Use [the canonical verification policy](../../skill-creator/references/verification-and-eval-admission.md); no automatic model evals, new eval rows, baselines or full-corpus campaign. Reuse valid source/twin evidence.
-4. Reconcile invocation policy with native fields: Codex `policy.allow_implicit_invocation: false` maps to Claude `disable-model-invocation: true`; the reverse preserves the same intent. The bundled `quick_validate.py` reports `disable-model-invocation` as an unexpected key; report that one finding as a validator limit instead of dropping the key to get a pass. Index wording never changes native invocation permission. Review dependency/tool declarations separately; do not carry raw runtime identifiers into unrelated frontmatter or infer execution authorization from invocation policy.
+3. Validate the skill metadata, relative links and resources. Discover required registrations and affected callers using [local discovery](procedures.md#9-local-discovery). Verify effective discovery in the target scope.
+4. Reconcile invocation policy with native fields: Codex `policy.allow_implicit_invocation: false` maps to Claude `disable-model-invocation: true`; the reverse preserves the same intent. If a validator rejects a native field, check the installed runtime’s schema and report the discrepancy. Preserve the invocation restriction. Index wording never changes native invocation permission. Review dependency/tool declarations separately; do not carry raw runtime identifiers into unrelated frontmatter or infer execution authorization from invocation policy.
 
 **Losses to report:** invocation UX differs (Claude implicit or `/name`; Codex implicit, `$name`, or the `/skills` picker); Codex may shorten the description in a large catalog; Claude `paths:` surfacing has no Codex equivalent.
 
@@ -118,7 +118,7 @@ Fidelity: **NATIVE_TRANSFORM** for compatible command or MCP-tool hooks; **GAP /
 4. Register natively in one representation per layer. Matching global and project hooks merge and matching command handlers start concurrently; a project guard cannot prevent a global advisory from starting. Give each shared advisory one registration owner.
 5. Review non-managed hook definitions through native `/hooks`. New or changed definitions are skipped until their current hash is trusted. Files on disk, adapter unit tests and `hooks/list` discovery do not establish trust or tool-path execution; never edit stored trust hashes or use a bypass flag as parity verification.
 6. Fail closed inside security adapters for malformed paths, unsupported inputs and missing/failed owning guards. Verify the native runtime's error handling too: a failed hook is not automatically evidence that the tool was blocked. Claude blocks on guard failure only with `"onFailure": "block"` on a command or HTTP hook; Codex blocks only on exit 2 with stderr or a deny decision.
-7. Verify applicable lifecycle and tool paths with deterministic checks. Keep sandbox, command rules and MCP authorization independent of hook coverage; report any native execution check not exercised.
+7. Verify applicable lifecycle and tool paths with deterministic checks using the installed runtime’s observed event names, payloads and wrappers. Exercise a permitted operation and a controlled denial through each materially different guard path, including delegated contexts where applicable. Separate adapter fixtures from native dispatch evidence and report unexercised paths. Keep sandbox, command rules and MCP authorization independent of hook coverage.
 
 Handler support, alias fields, merge behavior and trust were rechecked on 2026-10-03 against [Codex hooks](https://learn.chatgpt.com/docs/hooks). That check does not certify your adapter; test it against the installed versions.
 
@@ -235,7 +235,7 @@ For exploration failures, distinguish `rg` exit `1` with empty results from miss
 Fidelity: **NATIVE_TRANSFORM**. Codex has no general root `.mcp.json` runtime file.
 
 1. Normalize each server's name, transport, command/URL, args, and **environment variable names** (names only — never copy secret values).
-2. Emit `[mcp_servers.<name>]` in the trusted project or user `config.toml`. Trusted project required, or the project layer is ignored. See the real example in `codex-native-schemas.md` §4.
+2. Emit `[mcp_servers.<name>]` in the trusted project or user `config.toml`. Trusted project required, or the project layer is ignored. See the illustrative example in `codex-native-schemas.md` §4.
 3. Never guess a launch command or a tool name. Read them from source; validate with each runtime's MCP listing. Test startup and tool timeouts and parallel-call safety.
 
 **Losses to report:** Claude "local" MCP scope differs from Codex; per-tool approval schema is version-dependent — validate against the installed schema.
@@ -257,9 +257,9 @@ Fidelity: **NATIVE_TRANSFORM** for supported components; **GAP** for others.
 
 ## 10. Plans  —  `~/.claude/plans/` ↔ (no native `.codex/plans`)
 
-Fidelity: **EMULATE** (filesystem convention only). Durable plans live only in `~/llm-plan-links/<plan-folder>/` and never in a repository-local `plans/` tree; follow that library's `CLAUDE.md` for naming, frontmatter and lifecycle, and resolve current plans by role through the project's `ROLES.md`.
+Fidelity: **EMULATE**. Determine where the project retains plans by following active instructions and references to existing examples. Confirm who maintains them and whether any index or pointer needs updating.
 
-Claude Plan mode writes drafts to `~/.claude/plans/`. Treat them as temporary runtime state: promote durable work into the owning project's plan folder and update its role pointer. Codex has no native plans directory; do not create `~/.codex/plans/`.
+Keep temporary drafts separate from durable documents. If there is no established convention, leave drafts in place and report the missing mapping. Move content only when authorized.
 
 ---
 
