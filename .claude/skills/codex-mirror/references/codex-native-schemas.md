@@ -173,7 +173,7 @@ Hooks             .claude/hooks + settings hooks        Codex .codex/hooks.json 
 MCP               .mcp.json / ~/.claude.json            Codex [mcp_servers.*] in config.toml
 Prompt rules      .claude/rules/*.md                    Codex AGENTS.md sections / skills (NOT .rules)
 Shell policy      Bash permission patterns              Codex .codex/rules/*.rules
-Plans             ~/.claude/plans/                       Codex (~/llm-plan-links convention; no native plans directory)
+Plans             Runtime drafts                        Follow the discovered project convention
 Memory            auto-memory / subagent memory         Codex ~/.codex/memories (never raw-sync)
 ```
 
