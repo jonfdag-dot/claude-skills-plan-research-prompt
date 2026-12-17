@@ -1,6 +1,6 @@
 # Ready-to-paste prompts
 
-Copy-paste prompts a user pastes into a fresh Claude Code session to trigger each `codex-mirror` procedure cleanly. Each is written to route to this skill and name its procedure, so a session with no prior context still does the right thing. Keep them here so "the rewiring" is always the same process. Adjust the bracketed parts before pasting.
+Choose a prompt and fill in the bracketed values. Resolve example paths against the active runtime settings. Discover local requirements from the selected workspace and keep private details out of shared examples.
 
 ---
 
@@ -30,7 +30,7 @@ Copy-paste prompts a user pastes into a fresh Claude Code session to trigger eac
 > Use the **codex-mirror** skill, **REBUILD** procedure, project scope for `[repo]`. Reconcile its current Codex surfaces with native twins of the author-controlled `.claude` artifacts, using the skill's procedural framework.
 >
 > Requirements:
-> - Inventory the current root instruction files and `.claude`, `.codex`, and `.agents` trees from disk. Confirm Codex trusts `[repo]`; if not, tell me — the project `.codex` layer is inert until trusted.
+> - Discover active launch roots, nested instructions and local capability directories within scope. Confirm Codex trusts `[repo]`; if not, tell me — the project `.codex` layer is inert until trusted.
 > - Keep `CLAUDE.md` canonical for portable policy and reconcile that policy into `AGENTS.md`, preserving native runtime guidance and existing edits.
 > - Reconcile current `[repo]/.codex/` targets: `config.toml` from `.claude/settings.json` (trusted-project), `agents/*.toml` from discovered `.claude/agents/*.md`, `hooks.json` + `hooks/` from discovered `.claude/hooks/` (command hooks; flag the rest), and `rules/*.rules` for safe shell policy. Create only missing targets.
 > - Reconcile discovered `.claude/skills/` with twins under `[repo]/.agents/skills/`, plus discovered `.claude/commands/` as explicit-only command skills; compute counts from disk.
@@ -53,7 +53,7 @@ Copy-paste prompts a user pastes into a fresh Claude Code session to trigger eac
 
 ## Prompt 5 — AUDIT: read-only parity check
 
-> Use the **codex-mirror** skill, **AUDIT** procedure, `[global or <repo>]` scope. Don't write anything. Diff my Claude config against my Codex config, classify every author-controlled artifact as paired / drifted / unpaired / never-mirror, rank the gaps by blast radius, and give me a worklist. Then tell me whether to fix the top items surgically or do a scoped rebuild.
+> Use the **codex-mirror** skill, **AUDIT** procedure, `[global or <repo>]` scope. Don't write anything. Diff my Claude config against my Codex config, classify every author-controlled artifact as paired / drifted / unpaired / never-mirror, rank the gaps by blast radius, and give me a worklist. Report configuration, native discovery and runtime behavior separately. Then tell me whether to fix the top items surgically or do a scoped rebuild.
 
 ---
 
