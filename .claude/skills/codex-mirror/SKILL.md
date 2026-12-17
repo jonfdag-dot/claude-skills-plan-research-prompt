@@ -1,15 +1,26 @@
 ---
 name: codex-mirror
-description: "Translates Claude Code and Codex skills, agents and configuration while preserving native semantics. Use when: creating a native twin, reconciling cross-runtime drift, or auditing artifact parity. Reports fidelity and residual loss. Not for: ordinary skill wording → writing-skills; lifecycle or registration without a translation question → skill-creator."
+description: "Audit or reconcile Claude Code and Codex skills, agents, instructions, hooks and settings. Discover local conventions, compare native registration and runtime behavior, and report unresolved differences. Use for cross-runtime migration or drift checks. Excludes ordinary skill authoring."
+metadata:
+  route: "Audit or reconcile Claude Code and Codex instructions, agents, skills and automation"
+  status: active
+  chain-next: none
+  evals: none
 ---
 
 # Codex Mirror — Claude Code ↔ OpenAI Codex configuration parity
+
+## Discover the local setup
+
+Start with the user’s scope, active instructions and runtime-reported configuration sources. Treat the paths below as public defaults or schema examples. Resolve actual locations from the environment and launch context. Trace registrations, links and generated headers back to their owners using [local discovery](references/procedures.md#9-local-discovery). This skill works without companion skills or a custom workspace manager.
+
+Keep local paths, names, commands and private policy in the local workspace. When preparing a shareable package, apply the [release checks](references/procedures.md#release-checks) to the exact files being distributed.
 
 ## Mental model: two runtimes, one intent
 
 Claude Code and OpenAI Codex overlap on almost every capability (instructions, skills, subagents, commands, hooks, MCP, plugins, permissions, plans, memory), but they do **not** load the same paths, schemas, precedence rules, or lifecycle surfaces. So the goal is **behavioral parity, never file-level parity**. Never copy a whole `.claude/` tree into `.codex/`, or the reverse. Think like a compiler: read the source artifact, understand what behavior it encodes, then emit the target runtime's *native* file for that behavior.
 
-The operating model is **bidirectional native-to-native pairing**, curated by hand: an artifact authored in one runtime's native tree gets a bespoke twin authored into the other runtime's native tree. There is deliberately **no generator script and no neutral-source compiler** — every twin is written and reviewed by the LLM so it is high-quality and correct for its runtime. (The neutral-source alternative is described in `references/capability-matrix.md` if the workflow ever changes; do not adopt it silently.)
+Default to curated native pairing in both directions. Where the workspace already defines a generator, identify the canonical source, generated outputs, shared registrations and curated native files. Change generated behavior at its source and verify affected consumers. The neutral-source compiler in `references/capability-matrix.md` remains an alternative.
 
 ### The two trees
 
@@ -46,13 +57,13 @@ Every request is one of three procedures. Decide which before touching anything;
 | "add / port / patch this skill\|agent\|command\|hook\|setting to Codex", "make a Codex twin of X", "revise the Codex version of Y", a change to one or a few artifacts | **SURGICAL** | one or a few artifacts |
 | "audit parity", "what's out of sync", "which skills lack a Codex twin", "does this have a Codex equivalent" | **AUDIT** (read-only) | a whole scope, no writes |
 
-**REBUILD means rebuild, not a byte copy.** "Exact replica" is realized as *one native Codex twin per author-controlled Claude artifact* plus a **reconciled** (never clobbered) `config.toml`. A literal `cp -r` of `.claude` into `.codex` is the framework's #1 anti-pattern — it breaks discovery (`.codex/skills` is `.system`-only), breaks schemas (JSON≠TOML), and destroys working Codex-native config (your `[agents]` table, your `[mcp_servers.*]` blocks) and secrets. See `references/procedures.md` §Rebuild.
+**REBUILD means rebuild, not a byte copy.** "Exact replica" is realized as *one native Codex twin per author-controlled Claude artifact* plus a **reconciled** (never clobbered) `config.toml`. A literal `cp -r` of `.claude` into `.codex` is the framework's #1 anti-pattern — it breaks discovery (verify the active runtime’s search paths), breaks schemas (JSON≠TOML), and destroys working Codex-native config (your `[agents]` table, your `[mcp_servers.*]` blocks) and secrets. See `references/procedures.md` §Rebuild.
 
-All three procedures share the same **core loop** below and the same fidelity classes. REBUILD runs the loop over an entire scope behind a backup and a reconcile step; SURGICAL runs it for one artifact; AUDIT stops after the inventory and only proposes. The everyday case is SURGICAL — a new or edited artifact on one side that needs its twin on the other.
+All three procedures share the core loop and fidelity classes. REBUILD covers a whole scope behind a backup and reconciliation. SURGICAL changes individual artifacts. AUDIT inventories and performs applicable read-only checks under `references/procedures.md` §§6–7, then proposes changes. Report configuration, native discovery and runtime behavior separately. Mark blocked or unexercised checks unverified.
 
-**skill-creator hands twin work to this skill in both directions, for scopes that use Codex.** When a skill is created, renamed, imported, or edited on either Claude or Codex in such a scope, run SURGICAL in the source→target direction. The twin is reconciled in every provisioned owning scope, then both registration surfaces are verified in the same unit of work. A Claude-only scope is recorded as N/A and gains no Codex files. See [the runtime scope contract](../skill-creator/references/codex-cascade.md) and `references/procedures.md` §Surgical.
+For changes in either direction, trace the affected artifact to its source, inspect its callers and verify registration in each scope that uses both runtimes. Record single-runtime consumers as out of scope.
 
-## Cascade Contract
+## Shared capabilities
 
 The supported scopes are global (`~/.claude` ↔ `~/.codex` + `~/.agents`) and each project that uses both runtimes (`<repo>/.claude` ↔ `<repo>/.codex` + `<repo>/.agents`). Inventory every scope that uses Codex when a shared capability changes. Keep portable global skills global; keep product-bound skills local; record unchanged consumers instead of copying them. For each skill cascade, emit a capability ledger with file tree counts, fidelity class, registration, constraints, validation, and every residual gap. Never copy `.codex/skills`, generated indexes, caches, sessions, auth, telemetry, logs, or memories.
 
@@ -70,7 +81,9 @@ Every artifact you touch gets one class. The class decides whether you emit a na
 | `GENERATED_STATE` | Runtime cache/history/state | **Nothing — never mirror** |
 | `DROP` | Obsolete, redundant, or unsafe to translate | Nothing + a one-line reason |
 
-## The core loop (both modes)
+## The core loop
+
+In AUDIT, skip translation and registration writes. Keep the inventory in the response.
 
 1. **Detect runtime & versions.** `claude --version`; `codex --version` (if the CLI is absent, treat Codex as a file tree you maintain, and flag any version-sensitive syntax as unverified). Record `$CLAUDE_CONFIG_DIR`, `$CODEX_HOME`, the repo root, and whether the Codex project is **trusted** (untrusted projects ignore `.codex/` config, hooks, and rules entirely).
 2. **Inventory author-controlled surfaces only.** Everything in `references/mirror-contract.yaml` under `mappings`. Mark caches/history/transcripts/auth/telemetry as `GENERATED_STATE` **by type, not by filename** — see the never-mirror list below.
@@ -82,11 +95,11 @@ Every artifact you touch gets one class. The class decides whether you emit a na
 
 ## Settings and hooks diagnosis
 
-For settings, scripts, approvals or hook failures, read [the hook and settings playbooks](references/pairing-playbooks.md#4-hook----claude-settingsskillagentplugin-hooks--codex-hooksjson--hooks). Capture the exact command, exit status and diagnostic before attributing a failure to permissions: `rg` exit `1` with no matches is an empty search, while a hook denial, parser error or sandbox rejection needs its own evidence. Never hide failures with blanket success fallbacks.
+For settings, scripts, approvals or hook failures, read [the hook and settings playbooks](references/pairing-playbooks.md#4-hook----claude-settingsskillagentplugin-hooks--codex-hooksjson--hooks). Keep a local record of the operation, exit status and redacted diagnostic before attributing a failure to permissions. For example, `rg` exit `1` with no matches is an empty search, while a hook denial, parser error or sandbox rejection needs its own evidence. Never hide failures with blanket success fallbacks.
 
 Resolve effective Codex layers and native hook payloads before translating Claude policy. Claude allow/ask/deny rules and approval scripts do not govern Codex. Keep reusable adapters, personal permission settings and shared advisories global; leave product guard registrations and owning scripts in project leaves. Reconcile fields rather than regenerating personal globals from project settings. Verify discovery, native hash trust and actual execution separately; report unexercised activation and intentional gaps. Keep old hook dependencies until cached sessions close or reload. See the playbook's dated adapter pitfalls for versions and limits.
 
-Read [the canonical verification policy](../skill-creator/references/verification-and-eval-admission.md) before choosing checks. STATIC is default; native parity does not authorize evals, new cases, baselines or repeated valid checks.
+Start with static checks. Use the verification criteria in [procedures §7](references/procedures.md#7-verification-battery-shared) to decide which behavior requires a live check. Report any remaining uncertainty.
 
 ## Dual registration — the law that makes a twin real
 
@@ -94,12 +107,12 @@ Authoring the twin file is only half the job. Each runtime has a *different* reg
 
 | | Claude side | Codex side |
 |---|---|---|
-| Discovery mechanism | Native discovery of `skills/<name>/SKILL.md`; the human `skills/INDEX.md` is navigation only | Native skill-catalog scan at session start |
-| Registration action | Depth-1 folder, valid frontmatter, updated `skills/INDEX.md` and callers, then `quick_validate.py`. Follow skill-creator/references/verification-and-eval-admission.md; no automatic model eval. Update a custom catalog or router only if your setup has one | Correct path (`.agents/skills/`), a **short, discriminative** description, optional `agents/openai.yaml` |
+| Discovery mechanism | Native skill discovery in the active scope | Native skill catalog at session start |
+| Registration action | Validate frontmatter and links. Update any locally required registration and callers. | Verify the active skill root, description and invocation metadata. |
 | Budget/limit that bites | Listing truncates description plus `when_to_use` at 1,536 chars; per-session budget | Initial catalog defaults to 2% of context, with an 8,000-character fallback only when the window is unknown; explicit `skills.max_context_tokens` is capped at 10,000 tokens. Descriptions may be shortened or skills omitted; selected skill bodies have a separate load lifecycle |
-| "Done" means | Folder and index entry present, applicable STATIC checks pass, live discovery confirmed in a fresh session or reported as unverified | Twin present at canonical path, description concise, `allow_implicit_invocation` set intentionally |
+| "Done" means | Required registration and static checks pass, live discovery confirmed in a fresh session or reported as unverified | Canonical path and invocation policy verified, live catalog and implicit exposure checked or marked unverified |
 
-Consequence: **a new Claude skill in a scope that uses Codex is not "mirrored" until it is (a) registered on the Claude side AND (b) twinned into `~/.agents/skills/` with Codex-native metadata.** A new Codex skill is not mirrored until it is (a) authored under `~/.claude/skills/` at depth-1 AND (b) registered on the Claude side. Codex has no curation or index file of its own; do not invent one.
+Verify the registration that each runtime actually resolves. Preserve a shared source when both runtimes support it. Create separate native metadata only where needed.
 
 ## Per-capability quick map (the checklist codex requires, in one screen)
 
@@ -119,33 +132,18 @@ Full step-by-step playbooks live in `references/pairing-playbooks.md`. This is t
 | MCP | `.mcp.json` / `~/.claude.json` | `[mcp_servers.*]` in trusted `config.toml` | TRANSFORM | Trusted project required; never copy secret values; never guess launch commands |
 | Permissions | allow/ask/deny + Bash patterns | sandbox + approval + `rules/*.rules` prefix_rule | TRANSFORM | Translate only safe literal prefixes; most-restrictive match wins; keep hard blocks out of prose |
 | Plugins | `.claude-plugin/plugin.json` | `.codex-plugin/plugin.json` | TRANSFORM / GAP | Custom-agent, LSP, and monitor components have no current Codex package slot — install separately, report the gap |
-| Plans | `~/.claude/plans/` | no native `.codex/plans` | EMULATE | Durable plans in `~/llm-plan-links/<plan-folder>/`; `~/.claude/plans/` holds temporary drafts only |
+| Plans | Runtime drafts | Project-defined storage if present | EMULATE | Discover retention and ownership before moving anything. |
 | Memory | auto-memory / subagent memory | `~/.codex/memories` / `/memories` | MANUAL_REDESIGN | Never raw-sync; promote only reviewed durable facts; strip secrets and transient debug notes |
 
 ## Never mirror (generated state — exclude by type)
 
 Claude: `file-history/`, `paste-cache/`, `projects/`, `sessions/`, `shell-snapshots/`, `tasks/`, `telemetry/`, `cache/`, `ide/`, `node_modules/`, `backups/`, `skills/synced/`. Codex: `auth.json`, `history.jsonl`, `log/`, `logs_*.sqlite*`, `sessions/`, `cache/`, `shell_snapshots/`, `plugins/cache`, `.tmp/`, `state_*.sqlite`. Credentials and auth stores are **never** copied — re-authenticate each runtime independently.
 
-## Audit commands (Mode B — read-only; run by hand, do not auto-generate twins)
+## Initial audit probes
 
-```bash
-# Unpaired user skills: on the Claude side but not yet twinned in ~/.agents/skills
-comm -23 \
-  <(ls ~/.claude/skills | grep -v '\.json$\|\.md$\|\.jsonl$\|^synced$' | sort) \
-  <(ls ~/.agents/skills | sort)
-
-# Reverse: Codex-only skills missing a Claude twin
-comm -13 \
-  <(ls ~/.claude/skills | grep -v '\.json$\|\.md$\|\.jsonl$\|^synced$' | sort) \
-  <(ls ~/.agents/skills | sort)
-
-# Agents present on each side (Claude .md vs Codex .toml)
-ls ~/.claude/agents/*.md 2>/dev/null | xargs -n1 basename | sed 's/\.md$//' | sort
-ls ~/.codex/agents/*.toml 2>/dev/null | xargs -n1 basename | sed 's/\.toml$//' | sort
-
-# Instruction parity: does a Codex AGENTS.md exist to match CLAUDE.md?
-[ -f ~/.codex/AGENTS.md ] && echo "AGENTS.md present" || echo "AGENTS.md MISSING (CLAUDE.md unpaired)"
-```
+1. Locate both runtimes and inspect the active configuration origins and launch roots. Record which sources are unavailable.
+2. Enumerate in-scope instructions, local capability directories and registered names. Compare both directions by scope, name, resolved path and intended invocation mode. Confirm that linked targets and bundled resources exist.
+3. Compare effective instruction order, overrides and truncation with the expected source chain. Inspect the native picker and automatic prompt separately. Use safe, authorized runtime probes where applicable.
 
 Report the diff as a worklist ranked by blast radius (instructions and permissions first, then agents and hooks, then skills, then commands). Do not translate anything in this mode; propose.
 
@@ -166,7 +164,10 @@ Artifact(s):        <what was paired>
 Direction:          Claude→Codex | Codex→Claude | audit
 Fidelity:           <class> per artifact
 Emitted:            <target files written, both sides>
-Registered:         Claude folder+index (applicable STATIC checks) | Codex path+catalog | n/a
+Registered:         <resolved registration and invocation policy per runtime, or reason unavailable>
+Configuration:      <scope, checks, evidence, unresolved differences>
+Native discovery:   <launch contexts, expected vs observed, evidence>
+Runtime behavior:   <operations exercised, failures, limits, untested paths>
 Residual gaps:      <every loss, unpaired item, or unverified version-sensitive line>
 Not done / verify:  <e.g. codex CLI absent → hook trust + catalog budget unverified>
 ```
