@@ -2,8 +2,8 @@ schema_version: '1.1'
 researched_on: '2026-07-21'
 principle: bidirectional_native_to_native_pairing_curated_by_hand
 note: >-
-  This skill pairs native→native by hand (no generator). The neutral-source compiler is an
-  alternative documented in references/capability-matrix.md, not the active model. Use this file as
+  Native pairing is curated by default. Honor workspace generators and distinguish their
+  derived outputs from canonical sources and disposable runtime state. Use this file as
   the step-2 inventory checklist: every author-controlled surface below must be classified.
 
 fidelity_classes:
@@ -23,12 +23,17 @@ canonical:
   skills_codex: ~/.agents/skills
   skills_codex_forbidden: ~/.codex/skills
   scripts: neutral folder + thin runtime adapters
-  plans: ~/llm-plan-links/<plan-folder>/
+  plans: discover_local_retention_policy
 
 registration:
-  claude_side: depth-1 folder + valid frontmatter + skills/INDEX.md and callers + applicable STATIC checks; see skill-creator/references/verification-and-eval-admission.md
+  claude_side: validate native metadata and links, discover local registration requirements and verify callers
   codex_side: correct native path + short discriminative description + optional agents/openai.yaml; appears in catalog at next session start
   law: in a scope that uses Codex, a twin is not real until registered on BOTH sides
+
+inventory:
+  apply_mappings_at: discovered_owning_scopes
+  include: [launch_contexts, nested_instructions, local_capability_roots]
+  account_for: [resolved_links, exclusions, inaccessible_surfaces]
 
 mappings:
 - kind: instructions.user
@@ -122,10 +127,10 @@ mappings:
   fidelity: NATIVE_TRANSFORM
   gaps: [custom agent packaging, LSP component, monitor component, IDE extension availability]
 - kind: plans
-  claude: ~/.claude/plans runtime inbox; durable plans in ~/llm-plan-links/<plan-folder>/
+  claude: runtime drafts and any separately maintained project plans
   codex: no canonical .codex/plans runtime surface
   fidelity: EMULATE
-  recommended: ~/llm-plan-links/<plan-folder>/ (never a repo plans folder)
+  recommended: follow the owning project’s documented retention rules when available
 - kind: memory
   claude: auto memory and optional subagent memory
   codex: ~/.codex/memories where available
