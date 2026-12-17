@@ -1,6 +1,6 @@
 # Capability Matrix — full cross-reference, false equivalences, limits & advantages
 
-The authoritative reference behind the quick map in `SKILL.md`. Read the row you need. Source research date 2026-07-21; instruction loading, invocation and concurrency rows rechecked 2026-10-02 against official docs and installed Claude 2.1.287 / Codex 0.160.0. Other version-sensitive rows still require inspection before use. Claude loaded-set details belong in [the editor reference](../../agents-markdown-editor/references/loaded-set.md); this matrix records their translation consequences.
+The authoritative reference behind the quick map in `SKILL.md`. Read the row you need. Source research date 2026-07-21; instruction loading, invocation and concurrency rows rechecked 2026-10-02 against official docs and installed Claude 2.1.287 / Codex 0.160.0. Other version-sensitive rows still require inspection before use. Check the active instruction sources in each runtime as described in the [instruction playbook](pairing-playbooks.md).
 
 ## The 10 high-risk false equivalences (memorize these)
 
@@ -24,7 +24,7 @@ Legend: **1:1** native w/ minor path change · **Transform** native but schema/s
 | Capability | Claude Code | Codex | Fidelity | Correct mirror action | Limitation / advantage |
 |---|---|---|---|---|---|
 | Global instruction file | `~/.claude/CLAUDE.md` | `~/.codex/AGENTS.md` | Transform | Claude canonical portable policy; reconcile Codex mirror and native differences | Codex checks `AGENTS.override.md` first; one global file |
-| Project instruction file | `CLAUDE.md` / `.claude/CLAUDE.md`; conditional native `AGENTS.md` | `AGENTS.md` | Transform | Preserve local portable-policy ownership and inspect each loaded set | Claude AGENTS fallback and combined modes differ from Codex override/chain semantics; see the editor loaded-set reference |
+| Project instruction file | `CLAUDE.md` / `.claude/CLAUDE.md`; conditional native `AGENTS.md` | `AGENTS.md` | Transform | Preserve local portable-policy ownership and inspect each loaded set | Claude AGENTS fallback and combined modes differ from Codex override/chain semantics; verify against the installed runtime |
 | Local personal instructions | `CLAUDE.local.md` | `AGENTS.override.md` / profile | Emulate | Resolved shared + local into override | Override replaces same-dir AGENTS.md; no append |
 | Nested instructions | On-demand when reading files below | Root→CWD chain, stops at launch CWD | Gap/Redesign | Root path sections, skills, or launch in subdir | Claude's on-demand nesting is stronger |
 | Instruction precedence | Concatenates; closer text later | One file/dir; override replaces base | Transform | Test the resolved prompt, not filenames | Same words resolve differently |
@@ -66,7 +66,7 @@ Legend: **1:1** native w/ minor path change · **Transform** native but schema/s
 | Plugin LSP/monitors | Claude components | no direct match | Gap | Claude-only or external service | Report explicitly |
 | Plugin connectors/apps | MCP + integrations | connectors, MCP apps, browser | Codex adv. | Codex-specific metadata | Cross-surface ChatGPT/Codex |
 | Scheduled task templates | not this primitive | Codex plugin component where supported | Codex adv. | Optional Codex delta | Availability varies |
-| Plans | plan mode; `~/.claude/plans` | no canonical `.codex/plans` | Emulate | Central `~/llm-plan-links/<plan-folder>/` | Convention, not parity |
+| Plans | Temporary plan drafts | No assumed shared store | Emulate | Discover the project’s retention policy | Preserve drafts unless migration is authorized |
 | Auto memory | per-repo + subagent memory | local memories / `/memories` | Transform concept | Never raw-sync; promote reviewed | Storage/update differ |
 | Chronicle/screen context | none | optional Codex Chronicle | Codex adv. | Codex-only, opt-in | Privacy/availability |
 | Scripts | user-owned arbitrary folders | user-owned arbitrary folders | 1:1 core | Neutral folder + adapters | Env vars/payloads differ |
@@ -121,19 +121,7 @@ Legend: **1:1** native w/ minor path change · **Transform** native but schema/s
 
 ## The neutral-source alternative (documented, not the active model)
 
-This skill uses **bidirectional native-to-native pairing** (SKILL.md). The alternative is a **neutral-source compiler** model — one `agent-source/` tree compiled into both runtime trees via a generator. It scales better for very large libraries but requires build tooling and takes the hand-curation out of each twin. Do not adopt it silently; if the library grows past what manual pairing can sustain, propose the switch to the user with its tradeoffs. Sketch:
-
-```
-agent-source/
-├── manifest.yaml
-├── instructions/{shared,claude,codex}.md
-├── skills/<name>/{SKILL.md,scripts,references,assets,claude.yaml,openai.yaml}
-├── agents/<name>/{instructions.md,neutral.yaml,claude.yaml,codex.toml}
-├── hooks/{manifest.yaml,handlers,adapters/{claude.py,codex.py}}
-├── policies/{intent.yaml,claude-permissions.json,codex-rules.rules}
-├── mcp/{servers.yaml,claude.mcp.json,codex.toml}
-└── generated/{claude,codex}/
-```
+This skill uses **bidirectional native-to-native pairing** (SKILL.md). The alternative is a **neutral-source compiler** model — one `agent-source/` tree compiled into both runtime trees via a generator. It scales better for very large libraries but requires build tooling and takes the hand-curation out of each twin. Do not adopt it silently; if the library grows past what manual pairing can sustain, propose the switch to the user with its tradeoffs.
 
 Compiler invariants worth keeping even under manual pairing: source-first, deterministic, version-aware, loss-accounting, secret-safe (references not values), scope-preserving, precedence-tested, no enforcement laundering, generated-state excluded by type, sentinel-safe (preserve foreign managed blocks byte-for-byte), index-consistent (counts computed from disk), runtime-native paths only, reversible, minimal target, independent authentication.
 
